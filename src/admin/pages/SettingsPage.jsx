@@ -1,0 +1,14 @@
+import { notify } from '../../utils/helpers.js'
+import { AgencyPageHeader } from '../components/AgencyPageHeader.jsx'
+import { DemoLabel } from '../../components/common.jsx'
+import { useEcoTrace } from '../../useEcoTrace.js'
+import { useState } from 'react'
+import { CircleAlert, Settings } from 'lucide-react'
+
+export function SettingsPage() {
+  const { data, resetData, admin, saveSettings } = useEcoTrace()
+  const [confirm, setConfirm] = useState(false)
+  const [agencyName, setAgencyName] = useState(data.settings?.agencyName || '')
+  const saveProfile = () => { saveSettings({ agencyName }); notify('Agency profile saved.') }
+  return <><AgencyPageHeader eyebrow="WORKSPACE PREFERENCES" title="Settings" description="Manage the agency profile and demonstration dataset."><DemoLabel /></AgencyPageHeader><div className="settings-stack"><section className="agency-panel settings-panel"><div className="panel-heading"><div><h2>Agency profile</h2><p>Workspace identification details</p></div><Settings size={18} /></div><label className="field-label">Agency name<input value={agencyName} maxLength={100} onChange={(e) => setAgencyName(e.target.value)} /></label><label className="field-label">Administrator email<input value={admin?.email || ''} disabled /></label><label className="field-label">Administrator name<input value={admin?.name || ''} disabled /></label><button className="button button-primary" onClick={saveProfile}>Save agency profile</button></section><section className="agency-panel settings-panel"><div className="panel-heading"><div><h2>Display preferences</h2><p>Current interface preferences</p></div></div><div className="preference-row"><span><strong>Display density</strong><small>Spacing used in report tables</small></span><span className="preference-value">{data.settings?.displayDensity || 'Comfortable'}</span></div><div className="preference-row"><span><strong>Colour theme</strong><small>EcoTrace Ghana forest green</small></span><span className="preference-value">Default</span></div></section><section className="agency-panel settings-panel danger-panel"><div className="panel-heading"><div><h2>Demonstration data</h2><p>Restore seeded records and discard local changes, comments and notes.</p></div><CircleAlert size={19} /></div><div className="reset-row"><span><strong>Reset demonstration data</strong><small>This action cannot be undone. The admin session remains active.</small></span>{confirm ? <div className="confirm-actions"><button className="button button-secondary" onClick={() => setConfirm(false)}>Cancel</button><button className="button button-danger" onClick={() => { resetData(); setConfirm(false); setAgencyName('Environmental Protection Agency — Demo Workspace'); notify('Demonstration data restored.') }}>Confirm reset</button></div> : <button className="button button-danger" onClick={() => setConfirm(true)}>Reset data</button>}</div></section></div></>
+}
